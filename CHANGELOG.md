@@ -1,3 +1,6 @@
+### 0.5.2 ###
+* :star: Added 24-bit unsigned read and write routines (`read_u24_le`, `read_u24_be`, `write_u24_le`, `write_u24_be`), which read into and write from the low 3 bytes of a `u32`.
+
 ### 0.5.1 ###
 * :bug: `ReadCursor::transaction` closures can now return data borrowed from the input. See [#12](https://github.com/stepfunc/scursor/issues/12).
 * :bug: `WriteCursor::at_pos` now accepts `FnOnce` closures. See [#13](https://github.com/stepfunc/scursor/issues/13).

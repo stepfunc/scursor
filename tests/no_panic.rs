@@ -69,6 +69,7 @@ fn public_api_links_without_panic_paths() {
     black_box::<fn(_) -> _>(ReadCursor::read_i16_le);
     black_box::<fn(_) -> _>(ReadCursor::read_u32_le);
     black_box::<fn(_) -> _>(ReadCursor::read_i32_le);
+    black_box::<fn(_) -> _>(ReadCursor::read_u24_le);
     black_box::<fn(_) -> _>(ReadCursor::read_u48_le);
     black_box::<fn(_) -> _>(ReadCursor::read_u64_le);
     black_box::<fn(_) -> _>(ReadCursor::read_i64_le);
@@ -81,6 +82,7 @@ fn public_api_links_without_panic_paths() {
     black_box::<fn(_) -> _>(ReadCursor::read_i16_be);
     black_box::<fn(_) -> _>(ReadCursor::read_u32_be);
     black_box::<fn(_) -> _>(ReadCursor::read_i32_be);
+    black_box::<fn(_) -> _>(ReadCursor::read_u24_be);
     black_box::<fn(_) -> _>(ReadCursor::read_u48_be);
     black_box::<fn(_) -> _>(ReadCursor::read_u64_be);
     black_box::<fn(_) -> _>(ReadCursor::read_i64_be);
@@ -106,6 +108,7 @@ fn public_api_links_without_panic_paths() {
     black_box::<fn(_, _) -> _>(WriteCursor::write_i16_le);
     black_box::<fn(_, _) -> _>(WriteCursor::write_u32_le);
     black_box::<fn(_, _) -> _>(WriteCursor::write_i32_le);
+    black_box::<fn(_, _) -> _>(WriteCursor::write_u24_le);
     black_box::<fn(_, _) -> _>(WriteCursor::write_u48_le);
     black_box::<fn(_, _) -> _>(WriteCursor::write_u64_le);
     black_box::<fn(_, _) -> _>(WriteCursor::write_i64_le);
@@ -118,6 +121,7 @@ fn public_api_links_without_panic_paths() {
     black_box::<fn(_, _) -> _>(WriteCursor::write_i16_be);
     black_box::<fn(_, _) -> _>(WriteCursor::write_u32_be);
     black_box::<fn(_, _) -> _>(WriteCursor::write_i32_be);
+    black_box::<fn(_, _) -> _>(WriteCursor::write_u24_be);
     black_box::<fn(_, _) -> _>(WriteCursor::write_u48_be);
     black_box::<fn(_, _) -> _>(WriteCursor::write_u64_be);
     black_box::<fn(_, _) -> _>(WriteCursor::write_i64_be);
