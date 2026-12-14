@@ -198,6 +198,14 @@ impl<'a> WriteCursor<'a> {
         self.write_bytes(&value.to_le_bytes())
     }
 
+    /// Write the lower 3 bytes of a u32 (u24) in little-endian format; the high byte is discarded
+    /// without error
+    #[cfg_attr(feature = "no-panic", no_panic)]
+    pub fn write_u24_le(&mut self, value: u32) -> Result<(), WriteError> {
+        let [b0, b1, b2, _] = value.to_le_bytes();
+        self.write_bytes(&[b0, b1, b2])
+    }
+
     /// Write the lower 6-bytes of a u64 (u48) in little-endian format
     #[cfg_attr(feature = "no-panic", no_panic)]
     pub fn write_u48_le(&mut self, value: u64) -> Result<(), WriteError> {
@@ -266,6 +274,14 @@ impl<'a> WriteCursor<'a> {
     #[cfg_attr(feature = "no-panic", no_panic)]
     pub fn write_i32_be(&mut self, value: i32) -> Result<(), WriteError> {
         self.write_bytes(&value.to_be_bytes())
+    }
+
+    /// Write the lower 3 bytes of a u32 (u24) in big-endian format; the high byte is discarded
+    /// without error
+    #[cfg_attr(feature = "no-panic", no_panic)]
+    pub fn write_u24_be(&mut self, value: u32) -> Result<(), WriteError> {
+        let [_, b1, b2, b3] = value.to_be_bytes();
+        self.write_bytes(&[b1, b2, b3])
     }
 
     /// Write the lower 6-bytes of a u64 (u48) in big-endian format

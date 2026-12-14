@@ -146,6 +146,13 @@ impl<'a> ReadCursor<'a> {
         Ok(i32::from_le_bytes(self.read_array()?))
     }
 
+    /// Read a 24-bit unsigned number from a little-endian representation, store it in the first 3 bytes of a u32
+    #[cfg_attr(feature = "no-panic", no_panic)]
+    pub fn read_u24_le(&mut self) -> Result<u32, ReadError> {
+        let [b0, b1, b2] = self.read_array::<3>()?;
+        Ok(u32::from_le_bytes([b0, b1, b2, 0]))
+    }
+
     /// Read a 48-bit unsigned number from a little-endian representation, store it in the first 6 bytes of a u64
     #[cfg_attr(feature = "no-panic", no_panic)]
     pub fn read_u48_le(&mut self) -> Result<u64, ReadError> {
@@ -214,6 +221,13 @@ impl<'a> ReadCursor<'a> {
     #[cfg_attr(feature = "no-panic", no_panic)]
     pub fn read_i32_be(&mut self) -> Result<i32, ReadError> {
         Ok(i32::from_be_bytes(self.read_array()?))
+    }
+
+    /// Read a 24-bit unsigned number from a big-endian representation, store it in the first 3 bytes of a u32
+    #[cfg_attr(feature = "no-panic", no_panic)]
+    pub fn read_u24_be(&mut self) -> Result<u32, ReadError> {
+        let [b0, b1, b2] = self.read_array::<3>()?;
+        Ok(u32::from_be_bytes([0, b0, b1, b2]))
     }
 
     /// Read a 48-bit unsigned number from a big-endian representation, store it in the first 6 bytes of a u64

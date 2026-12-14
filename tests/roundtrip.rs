@@ -76,9 +76,28 @@ numeric! {
     f64_be: f64 => write_f64_be, read_f64_be, to_be_bytes;
 }
 
+const U24_MASK: u32 = 0x00FF_FFFF;
 const U48_MASK: u64 = 0x0000_FFFF_FFFF_FFFF;
 
 proptest! {
+    #[test]
+    fn u24_le_round_trips_lower_24_bits(value: u32) {
+        let mut buffer = [0u8; 3];
+        let mut writer = WriteCursor::new(&mut buffer);
+        writer.write_u24_le(value).unwrap();
+        prop_assert_eq!(writer.written(), &value.to_le_bytes()[..3]);
+        prop_assert_eq!(ReadCursor::new(&buffer).read_u24_le().unwrap(), value & U24_MASK);
+    }
+
+    #[test]
+    fn u24_be_round_trips_lower_24_bits(value: u32) {
+        let mut buffer = [0u8; 3];
+        let mut writer = WriteCursor::new(&mut buffer);
+        writer.write_u24_be(value).unwrap();
+        prop_assert_eq!(writer.written(), &value.to_be_bytes()[1..]);
+        prop_assert_eq!(ReadCursor::new(&buffer).read_u24_be().unwrap(), value & U24_MASK);
+    }
+
     #[test]
     fn u48_le_round_trips_lower_48_bits(value: u64) {
         let mut buffer = [0u8; 6];
