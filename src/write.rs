@@ -34,24 +34,28 @@ pub enum WriteError {
 impl<'a> WriteCursor<'a> {
     /// Construct a cursor from a borrowed mutable slice
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn new(dest: &'a mut [u8]) -> WriteCursor<'a> {
         WriteCursor { dest, pos: 0 }
     }
 
     /// Current position of the cursor within the underlying slice
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn position(&self) -> usize {
         self.pos
     }
 
     /// Get a range within the underlying slice
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn get(&self, range: core::ops::Range<usize>) -> Option<&[u8]> {
         self.dest.get(range)
     }
 
     /// Advance the cursor a count of bytes
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn skip(&mut self, count: usize) -> Result<(), WriteError> {
         let new_pos = self
             .pos
@@ -62,6 +66,7 @@ impl<'a> WriteCursor<'a> {
 
     /// Seek the cursor to an absolute position within the underlying slice
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn seek_to(&mut self, pos: usize) -> Result<(), WriteError> {
         if self.dest.len() < pos {
             return Err(WriteError::BadSeek {
@@ -79,6 +84,7 @@ impl<'a> WriteCursor<'a> {
     /// Only the position is restored. Bytes written before the error stay in
     /// the buffer, past the restored position, and are overwritten by later writes.
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn transaction<T, R>(&mut self, write: T) -> Result<R, WriteError>
     where
         T: FnOnce(&mut WriteCursor) -> Result<R, WriteError>,
@@ -99,6 +105,7 @@ impl<'a> WriteCursor<'a> {
     /// Only the position is restored. If the operation fails partway, the bytes it
     /// already wrote stay changed, including any before the original position.
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn at_pos<T, R>(&mut self, pos: usize, write: T) -> Result<R, WriteError>
     where
         T: FnOnce(&mut WriteCursor) -> Result<R, WriteError>,
@@ -113,6 +120,7 @@ impl<'a> WriteCursor<'a> {
 
     /// Return the data that has been written so far as a borrowed slice
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn written(&self) -> &[u8] {
         self.dest.get(0..self.pos).unwrap_or(&[])
     }
@@ -121,6 +129,7 @@ impl<'a> WriteCursor<'a> {
     ///
     /// Returns [`WriteError::NumericOverflow`] if `pos` is past the current position.
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn written_since(&'a self, pos: usize) -> Result<&'a [u8], WriteError> {
         match self.dest.get(pos..self.pos) {
             Some(x) => Ok(x),
@@ -130,12 +139,14 @@ impl<'a> WriteCursor<'a> {
 
     /// Number of bytes remaining to be written
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn remaining(&self) -> usize {
         self.dest.len().saturating_sub(self.pos)
     }
 
     /// Write a slice of bytes to the cursor
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn write_bytes(&mut self, bytes: &[u8]) -> Result<(), WriteError> {
         let new_pos = self
             .pos
@@ -156,6 +167,7 @@ impl<'a> WriteCursor<'a> {
 
     /// Write a single u8 to the cursor
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn write_u8(&mut self, value: u8) -> Result<(), WriteError> {
         let new_pos = self.pos.checked_add(1).ok_or(WriteError::NumericOverflow)?;
         match self.dest.get_mut(self.pos) {
@@ -176,24 +188,28 @@ impl<'a> WriteCursor<'a> {
 impl<'a> WriteCursor<'a> {
     /// Write a u16 in little-endian format
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn write_u16_le(&mut self, value: u16) -> Result<(), WriteError> {
         self.write_bytes(&value.to_le_bytes())
     }
 
     /// Write a i16 in little-endian format
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn write_i16_le(&mut self, value: i16) -> Result<(), WriteError> {
         self.write_bytes(&value.to_le_bytes())
     }
 
     /// Write a u32 in little-endian format
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn write_u32_le(&mut self, value: u32) -> Result<(), WriteError> {
         self.write_bytes(&value.to_le_bytes())
     }
 
     /// Write a i32 in little-endian format
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn write_i32_le(&mut self, value: i32) -> Result<(), WriteError> {
         self.write_bytes(&value.to_le_bytes())
     }
@@ -201,6 +217,7 @@ impl<'a> WriteCursor<'a> {
     /// Write the lower 3 bytes of a u32 (u24) in little-endian format; the high byte is discarded
     /// without error
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn write_u24_le(&mut self, value: u32) -> Result<(), WriteError> {
         let [b0, b1, b2, _] = value.to_le_bytes();
         self.write_bytes(&[b0, b1, b2])
@@ -208,6 +225,7 @@ impl<'a> WriteCursor<'a> {
 
     /// Write the lower 6-bytes of a u64 (u48) in little-endian format
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn write_u48_le(&mut self, value: u64) -> Result<(), WriteError> {
         let [b0, b1, b2, b3, b4, b5, _, _] = value.to_le_bytes();
         self.write_bytes(&[b0, b1, b2, b3, b4, b5])
@@ -215,36 +233,42 @@ impl<'a> WriteCursor<'a> {
 
     /// Write a u64 in little-endian format
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn write_u64_le(&mut self, value: u64) -> Result<(), WriteError> {
         self.write_bytes(&value.to_le_bytes())
     }
 
     /// Write a i64 in little-endian format
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn write_i64_le(&mut self, value: i64) -> Result<(), WriteError> {
         self.write_bytes(&value.to_le_bytes())
     }
 
     /// Write an IEEE-754 f32 in little endian format
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn write_f32_le(&mut self, value: f32) -> Result<(), WriteError> {
         self.write_bytes(&value.to_le_bytes())
     }
 
     /// Write an IEEE-754 f64 in little endian format
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn write_f64_le(&mut self, value: f64) -> Result<(), WriteError> {
         self.write_bytes(&value.to_le_bytes())
     }
 
     /// Write a u128 in little-endian format
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn write_u128_le(&mut self, value: u128) -> Result<(), WriteError> {
         self.write_bytes(&value.to_le_bytes())
     }
 
     /// Write a i128 in little-endian format
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn write_i128_le(&mut self, value: i128) -> Result<(), WriteError> {
         self.write_bytes(&value.to_le_bytes())
     }
@@ -254,24 +278,28 @@ impl<'a> WriteCursor<'a> {
 impl<'a> WriteCursor<'a> {
     /// Write a u16 in big-endian format
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn write_u16_be(&mut self, value: u16) -> Result<(), WriteError> {
         self.write_bytes(&value.to_be_bytes())
     }
 
     /// Write a i16 in big-endian format
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn write_i16_be(&mut self, value: i16) -> Result<(), WriteError> {
         self.write_bytes(&value.to_be_bytes())
     }
 
     /// Write a u32 in big-endian format
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn write_u32_be(&mut self, value: u32) -> Result<(), WriteError> {
         self.write_bytes(&value.to_be_bytes())
     }
 
     /// Write a i32 in big-endian format
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn write_i32_be(&mut self, value: i32) -> Result<(), WriteError> {
         self.write_bytes(&value.to_be_bytes())
     }
@@ -279,6 +307,7 @@ impl<'a> WriteCursor<'a> {
     /// Write the lower 3 bytes of a u32 (u24) in big-endian format; the high byte is discarded
     /// without error
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn write_u24_be(&mut self, value: u32) -> Result<(), WriteError> {
         let [_, b1, b2, b3] = value.to_be_bytes();
         self.write_bytes(&[b1, b2, b3])
@@ -286,6 +315,7 @@ impl<'a> WriteCursor<'a> {
 
     /// Write the lower 6-bytes of a u64 (u48) in big-endian format
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn write_u48_be(&mut self, value: u64) -> Result<(), WriteError> {
         let [_, _, b2, b3, b4, b5, b6, b7] = value.to_be_bytes();
         self.write_bytes(&[b2, b3, b4, b5, b6, b7])
@@ -293,36 +323,42 @@ impl<'a> WriteCursor<'a> {
 
     /// Write a u64 in big-endian format
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn write_u64_be(&mut self, value: u64) -> Result<(), WriteError> {
         self.write_bytes(&value.to_be_bytes())
     }
 
     /// Write a i64 in big-endian format
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn write_i64_be(&mut self, value: i64) -> Result<(), WriteError> {
         self.write_bytes(&value.to_be_bytes())
     }
 
     /// Write a u128 in big-endian format
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn write_u128_be(&mut self, value: u128) -> Result<(), WriteError> {
         self.write_bytes(&value.to_be_bytes())
     }
 
     /// Write a i128 in big-endian format
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn write_i128_be(&mut self, value: i128) -> Result<(), WriteError> {
         self.write_bytes(&value.to_be_bytes())
     }
 
     /// Write an IEEE-754 f32 in big-endian format
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn write_f32_be(&mut self, value: f32) -> Result<(), WriteError> {
         self.write_bytes(&value.to_be_bytes())
     }
 
     /// Write an IEEE-754 f64 in big-endian format
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn write_f64_be(&mut self, value: f64) -> Result<(), WriteError> {
         self.write_bytes(&value.to_be_bytes())
     }

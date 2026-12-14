@@ -22,12 +22,14 @@ pub struct TrailingBytes {
 impl<'a> ReadCursor<'a> {
     /// Construct a cursor from a borrowed slice
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn new(input: &'a [u8]) -> Self {
         Self { pos: 0, input }
     }
 
     /// Read a single unsigned byte from the cursor
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_u8(&mut self) -> Result<u8, ReadError> {
         match self.input.get(self.pos) {
             Some(x) => {
@@ -42,6 +44,7 @@ impl<'a> ReadCursor<'a> {
     /// Expect the cursor to be empty or return and error indicating how many trailing
     /// bytes are present
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn expect_empty(&self) -> Result<(), TrailingBytes> {
         let remaining = self.remaining();
         match core::num::NonZeroUsize::new(remaining) {
@@ -52,6 +55,7 @@ impl<'a> ReadCursor<'a> {
 
     /// Return the number of bytes remaining to be read
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn remaining(&self) -> usize {
         self.input.len().saturating_sub(self.pos)
     }
@@ -60,6 +64,7 @@ impl<'a> ReadCursor<'a> {
     ///
     /// This is synonymous with the number of bytes consumed by the cursor
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn position(&self) -> usize {
         self.pos
     }
@@ -67,6 +72,7 @@ impl<'a> ReadCursor<'a> {
     /// Perform a transaction on the cursor, returning it to its initial
     /// state if an error occurs
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn transaction<T, R, E>(&mut self, read: T) -> Result<R, E>
     where
         T: FnOnce(&mut ReadCursor<'a>) -> Result<R, E>,
@@ -82,12 +88,14 @@ impl<'a> ReadCursor<'a> {
 
     /// Return true if there are no more bytes remaining to be read
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn is_empty(&self) -> bool {
         self.remaining() == 0
     }
 
     /// Read the rest of the buffer as a borrowed slice
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_all(&mut self) -> &'a [u8] {
         match self.input.get(self.pos..) {
             None => &[],
@@ -100,6 +108,7 @@ impl<'a> ReadCursor<'a> {
 
     /// Read a count of bytes as a borrowed slice
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_bytes(&mut self, count: usize) -> Result<&'a [u8], ReadError> {
         let end = self.pos.checked_add(count).ok_or(ReadError)?;
         let ret = self.input.get(self.pos..end).ok_or(ReadError)?;
@@ -109,6 +118,7 @@ impl<'a> ReadCursor<'a> {
 
     /// Read a fixed-size array of bytes
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_array<const N: usize>(&mut self) -> Result<[u8; N], ReadError> {
         let chunk = self
             .input
@@ -124,30 +134,35 @@ impl<'a> ReadCursor<'a> {
 impl<'a> ReadCursor<'a> {
     /// Read a u16 from a little-endian representation
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_u16_le(&mut self) -> Result<u16, ReadError> {
         Ok(u16::from_le_bytes(self.read_array()?))
     }
 
     /// Read a i16 from a little-endian representation
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_i16_le(&mut self) -> Result<i16, ReadError> {
         Ok(i16::from_le_bytes(self.read_array()?))
     }
 
     /// Read a u32 from a little-endian representation
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_u32_le(&mut self) -> Result<u32, ReadError> {
         Ok(u32::from_le_bytes(self.read_array()?))
     }
 
     /// Read a i32 from a little-endian representation
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_i32_le(&mut self) -> Result<i32, ReadError> {
         Ok(i32::from_le_bytes(self.read_array()?))
     }
 
     /// Read a 24-bit unsigned number from a little-endian representation, store it in the first 3 bytes of a u32
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_u24_le(&mut self) -> Result<u32, ReadError> {
         let [b0, b1, b2] = self.read_array::<3>()?;
         Ok(u32::from_le_bytes([b0, b1, b2, 0]))
@@ -155,6 +170,7 @@ impl<'a> ReadCursor<'a> {
 
     /// Read a 48-bit unsigned number from a little-endian representation, store it in the first 6 bytes of a u64
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_u48_le(&mut self) -> Result<u64, ReadError> {
         let [b0, b1, b2, b3, b4, b5] = self.read_array::<6>()?;
         Ok(u64::from_le_bytes([b0, b1, b2, b3, b4, b5, 0, 0]))
@@ -162,36 +178,42 @@ impl<'a> ReadCursor<'a> {
 
     /// Read a u64 number from a little-endian representation
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_u64_le(&mut self) -> Result<u64, ReadError> {
         Ok(u64::from_le_bytes(self.read_array()?))
     }
 
     /// Read a i64 number from a little-endian representation
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_i64_le(&mut self) -> Result<i64, ReadError> {
         Ok(i64::from_le_bytes(self.read_array()?))
     }
 
     /// Read a u128 number from a little-endian representation
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_u128_le(&mut self) -> Result<u128, ReadError> {
         Ok(u128::from_le_bytes(self.read_array()?))
     }
 
     /// Read a i128 number from a little-endian representation
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_i128_le(&mut self) -> Result<i128, ReadError> {
         Ok(i128::from_le_bytes(self.read_array()?))
     }
 
     /// Read an IEEE-754 f32 from a little-endian representation
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_f32_le(&mut self) -> Result<f32, ReadError> {
         Ok(f32::from_le_bytes(self.read_array()?))
     }
 
     /// Read an IEEE-754 f64 from a little-endian representation
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_f64_le(&mut self) -> Result<f64, ReadError> {
         Ok(f64::from_le_bytes(self.read_array()?))
     }
@@ -201,30 +223,35 @@ impl<'a> ReadCursor<'a> {
 impl<'a> ReadCursor<'a> {
     /// Read a u16 from a big-endian representation
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_u16_be(&mut self) -> Result<u16, ReadError> {
         Ok(u16::from_be_bytes(self.read_array()?))
     }
 
     /// Read a i16 from a big-endian representation
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_i16_be(&mut self) -> Result<i16, ReadError> {
         Ok(i16::from_be_bytes(self.read_array()?))
     }
 
     /// Read a u32 from a big-endian representation
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_u32_be(&mut self) -> Result<u32, ReadError> {
         Ok(u32::from_be_bytes(self.read_array()?))
     }
 
     /// Read a i32 from a big-endian representation
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_i32_be(&mut self) -> Result<i32, ReadError> {
         Ok(i32::from_be_bytes(self.read_array()?))
     }
 
     /// Read a 24-bit unsigned number from a big-endian representation, store it in the first 3 bytes of a u32
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_u24_be(&mut self) -> Result<u32, ReadError> {
         let [b0, b1, b2] = self.read_array::<3>()?;
         Ok(u32::from_be_bytes([0, b0, b1, b2]))
@@ -232,6 +259,7 @@ impl<'a> ReadCursor<'a> {
 
     /// Read a 48-bit unsigned number from a big-endian representation, store it in the first 6 bytes of a u64
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_u48_be(&mut self) -> Result<u64, ReadError> {
         let [b0, b1, b2, b3, b4, b5] = self.read_array::<6>()?;
         Ok(u64::from_be_bytes([0, 0, b0, b1, b2, b3, b4, b5]))
@@ -239,36 +267,42 @@ impl<'a> ReadCursor<'a> {
 
     /// Read a u64 from a big-endian representation
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_u64_be(&mut self) -> Result<u64, ReadError> {
         Ok(u64::from_be_bytes(self.read_array()?))
     }
 
     /// Read a i64 from a big-endian representation
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_i64_be(&mut self) -> Result<i64, ReadError> {
         Ok(i64::from_be_bytes(self.read_array()?))
     }
 
     /// Read a u128 from a big-endian representation
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_u128_be(&mut self) -> Result<u128, ReadError> {
         Ok(u128::from_be_bytes(self.read_array()?))
     }
 
     /// Read a i128 from a big-endian representation
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_i128_be(&mut self) -> Result<i128, ReadError> {
         Ok(i128::from_be_bytes(self.read_array()?))
     }
 
     /// Read an IEEE-754 f32 from a big-endian representation
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_f32_be(&mut self) -> Result<f32, ReadError> {
         Ok(f32::from_be_bytes(self.read_array()?))
     }
 
     /// Read an IEEE-754 f64 from a big-endian representation
     #[cfg_attr(feature = "no-panic", no_panic)]
+    #[inline]
     pub fn read_f64_be(&mut self) -> Result<f64, ReadError> {
         Ok(f64::from_be_bytes(self.read_array()?))
     }

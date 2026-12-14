@@ -1,3 +1,6 @@
+### 0.5.3 ###
+* :star: The small read and write routines are now marked `#[inline]`, so other crates can inline them without LTO. Before, most typed reads and writes were a function call from another crate, so the compiler couldn't fold them into the caller's code. In dnp3 this cut about 11.6% of the instructions per integrity poll and 7.9% per event poll (callgrind, default release profile). See [#22](https://github.com/stepfunc/scursor/issues/22).
+
 ### 0.5.2 ###
 * :star: Added 24-bit unsigned read and write routines (`read_u24_le`, `read_u24_be`, `write_u24_le`, `write_u24_be`), which read into and write from the low 3 bytes of a `u32`. See [#20](https://github.com/stepfunc/scursor/pull/20).
 
